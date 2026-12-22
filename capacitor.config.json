@@ -1,0 +1,12 @@
+{
+  "appId": "com.factory.erp",
+  "appName": "Factory ERP",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "https://google.com",
+      "*.googleusercontent.com"
+    ]
+  }
+}
