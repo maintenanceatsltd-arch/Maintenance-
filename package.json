@@ -1,0 +1,33 @@
+{
+  "name": "factory-erp",
+  "version": "1.0.0",
+  "description": "Factory Management ERP App",
+  "main": "main.js",
+  "scripts": {
+    "build": "echo 'Building web assets'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.factory.erp",
+    "productName": "Factory ERP",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "www/**/*",
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  }
+}
