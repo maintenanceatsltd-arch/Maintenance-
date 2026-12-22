@@ -6,113 +6,147 @@
   <title>Factory Management ERP</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { 
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-      display: flex; 
-      flex-direction: column; 
-      height: 100vh; 
-      background-color: #f4f6f9;
-      overflow: hidden;
-    }
-    .header {
-      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-      color: white;
-      padding: 10px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-      z-index: 10;
-    }
-    .brand {
-      font-size: 16px;
-      font-weight: bold;
-      white-space: nowrap;
-      margin-right: 15px;
-    }
-    .navbar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .navbar::-webkit-scrollbar { display: none; }
-    .nav-btn {
-      background: rgba(255, 255, 255, 0.15);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 7px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-    }
-    .nav-btn:hover { background: rgba(255, 255, 255, 0.3); }
-    .nav-btn.active {
-      background: #ffffff;
-      color: #1e3c72;
-      border-color: #ffffff;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-    .iframe-container {
-      position: relative;
-      flex-grow: 1;
-      width: 100%;
-      height: 100%;
-    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; height: 100vh; background-color: #f4f6f9; overflow: hidden; }
+    .header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 8px 15px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 100; position: relative; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: bold; }
+    .brand img { width: 34px; height: 34px; border-radius: 6px; background: white; padding: 2px; object-fit: contain; }
+    .active-tab-badge { font-size: 12px; background: rgba(255, 255, 255, 0.2); padding: 3px 8px; border-radius: 12px; font-weight: normal; }
+    .menu-wrapper { position: relative; }
+    .dots-btn { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .dropdown-menu { position: absolute; right: 0; top: 44px; background: white; min-width: 200px; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); display: none; flex-direction: column; overflow: hidden; z-index: 200; }
+    .dropdown-menu.show { display: flex; }
+    .menu-item { padding: 12px 16px; border: none; background: white; color: #333; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+    .menu-item:hover { background: #f0f4ff; color: #1e3c72; }
+    .menu-item.active { background: #1e3c72; color: white; }
+    .content-area { position: relative; flex-grow: 1; width: 100%; height: 100%; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
-    .loader {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 15px;
-      font-weight: bold;
-      color: #1e3c72;
-      background: white;
-      padding: 12px 24px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      display: none;
-    }
-    @media (max-width: 768px) {
-      .header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 10px; }
-      .navbar { width: 100%; }
-    }
+    .spinner-overlay { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; gap: 12px; }
+    .spinner { width: 42px; height: 42px; border: 4px solid #dce4f7; border-top: 4px solid #1e3c72; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .spinner-text { color: #1e3c72; font-weight: 600; font-size: 14px; }
+    .offline-screen { position: absolute; inset: 0; background: #ffffff; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 25px; z-index: 80; }
+    .offline-icon { font-size: 54px; margin-bottom: 12px; }
+    .offline-title { font-size: 20px; font-weight: bold; color: #dc3545; margin-bottom: 8px; }
+    .offline-msg { font-size: 14px; color: #555; margin-bottom: 20px; max-width: 300px; }
+    .retry-btn { background: #1e3c72; color: white; border: none; padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div class="header">
-    <div class="brand">🏭 Factory ERP</div>
-    <div class="navbar">
-      <button class="nav-btn active" onclick="loadApp('https://google.com', this)">ERP</button>
-      <button class="nav-btn" onclick="loadApp('https://google.com', this)">Gate Pass</button>
-      <button class="nav-btn" onclick="loadApp('https://google.com', this)">Rent Machine</button>
-      <button class="nav-btn" onclick="loadApp('https://google.com', this)">W Billing</button>
-      <button class="nav-btn" onclick="loadApp('https://script.google.com/macros/s/AKfycbwzqCeR-DbLaeHbhvrc50fb9S9l_7N9_oDmssjI82ON9imj0jEjeVe0nFdy7Cd45mZHzw/exec', this)">Night Bill</button>
-      <button class="nav-btn" onclick="loadApp('https://google.com', this)">QR Code</button>
+    <div class="brand">
+      <img src="data:image/jpeg;base64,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" alt="Logo">
+      <span>Factory ERP</span>
+      <span id="currentTabName" class="active-tab-badge">ERP</span>
+    </div>
+    <div class="menu-wrapper">
+      <button class="dots-btn" onclick="toggleMenu(event)" title="মেনু">⋮</button>
+      <div id="dropdownMenu" class="dropdown-menu">
+        <button class="menu-item active" onclick="selectTab('ERP', this)">ERP</button>
+        <button class="menu-item" onclick="selectTab('Gate Pass', this)">Gate Pass</button>
+        <button class="menu-item" onclick="selectTab('Rent Machine', this)">Rent Machine</button>
+        <button class="menu-item" onclick="selectTab('W Billing', this)">W Billing</button>
+        <button class="menu-item" onclick="selectTab('Night Bill', this)">Night Bill</button>
+        <button class="menu-item" onclick="selectTab('QR Code', this)">QR Code</button>
+      </div>
     </div>
   </div>
 
-  <div class="iframe-container">
-    <div id="loader" class="loader">লোড হচ্ছে, অপেক্ষা করুন...</div>
-    <iframe id="appFrame" src="https://google.com" onload="hideLoader()"></iframe>
+  <div class="content-area">
+    <div id="spinnerOverlay" class="spinner-overlay">
+      <div class="spinner"></div>
+      <div id="spinnerText" class="spinner-text">ERP লোড হচ্ছে...</div>
+    </div>
+
+    <div id="offlineScreen" class="offline-screen">
+      <div class="offline-icon">📡</div>
+      <div class="offline-title">ইন্টারনেট সংযোগ নেই!</div>
+      <div class="offline-msg">আপনার ডিভাইসটি বর্তমানে অফলাইনে আছে। অনুগ্রহ করে Wi-Fi বা মোবাইল ডাটা চালু করে আবার চেষ্টা করুন।</div>
+      <button class="retry-btn" onclick="retryConnection()">পুনরায় চেষ্টা করুন</button>
+    </div>
+
+    <iframe id="appFrame" onload="onFrameLoad()"></iframe>
   </div>
 
   <script>
+    const BASE = "https://google.com";
+    const APP_IDS = {
+      "ERP": "AKfycbwIvPy-QZGZJYYySwff3Vk11nuOoN1PfO_lml7KpiOwyMUB8mawjbd-KVcZDmLFhixM",
+      "Gate Pass": "AKfycby1fI8MbhMTRhpMnWp_B3KKpiLYopnnKYt7JA0F3FIhlHAZtTPiHOPLSrAAF0Co1WY",
+      "Rent Machine": "AKfycbz8mATnsmdfdHgtYcltnGh6mtoQiVVbTMNEkpCcuaiTZMKBWpU3EH676HzgXKoAUwhS",
+      "W Billing": "AKfycbwtpnGBK4Xj3M-WyELg9VA3pQ9r_6guzc0PjFAErMSDhDKo4ZsEZS_w5e4iQ8gts7WC",
+      "Night Bill": "AKfycbwzqCeR-DbLaeHbhvrc50fb9S9l_7N9_oDmssjI82ON9imj0jEjeVe0nFdy7Cd45mZHzw",
+      "QR Code": "AKfycbzFo1TIuJmlDuEP6tZNjTcq1UN4rYLxoXFJZsBaTCeF5bsSvpfy_pyCOEbvBjZVzjJJjw"
+    };
+
     const frame = document.getElementById('appFrame');
-    const loader = document.getElementById('loader');
-    function loadApp(url, btn) {
-      loader.style.display = 'block';
-      frame.src = url;
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    const spinnerOverlay = document.getElementById('spinnerOverlay');
+    const spinnerText = document.getElementById('spinnerText');
+    const offlineScreen = document.getElementById('offlineScreen');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    const currentTabName = document.getElementById('currentTabName');
+
+    let currentTitle = 'ERP';
+
+    function toggleMenu(event) {
+      event.stopPropagation();
+      dropdownMenu.classList.toggle('show');
     }
-    function hideLoader() { loader.style.display = 'none'; }
+
+    document.addEventListener('click', function() {
+      dropdownMenu.classList.remove('show');
+    });
+
+    function selectTab(title, btn) {
+      currentTitle = title;
+      currentTabName.innerText = title;
+      dropdownMenu.classList.remove('show');
+
+      document.querySelectorAll('.menu-item').forEach(function(item) {
+        item.classList.remove('active');
+      });
+      btn.classList.add('active');
+
+      loadCurrentUrl();
+    }
+
+    function loadCurrentUrl() {
+      if (!navigator.onLine) {
+        showOffline();
+        return;
+      }
+      offlineScreen.style.display = 'none';
+      spinnerText.innerText = currentTitle + ' লোড হচ্ছে...';
+      spinnerOverlay.style.display = 'flex';
+      frame.src = BASE + APP_IDS[currentTitle] + "/exec";
+    }
+
+    function onFrameLoad() {
+      if (navigator.onLine) {
+        spinnerOverlay.style.display = 'none';
+      }
+    }
+
+    function showOffline() {
+      spinnerOverlay.style.display = 'none';
+      offlineScreen.style.display = 'flex';
+    }
+
+    function retryConnection() {
+      if (navigator.onLine) {
+        loadCurrentUrl();
+      } else {
+        alert('এখনো ইন্টারনেট সংযোগ পাওয়া যায়নি!');
+      }
+    }
+
+    window.addEventListener('offline', showOffline);
+    window.addEventListener('online', function() {
+      offlineScreen.style.display = 'none';
+      loadCurrentUrl();
+    });
+
+    loadCurrentUrl();
   </script>
 </body>
 </html>
